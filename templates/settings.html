@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">Settings & Admin</h1>
+        <p class="text-gray-500 mt-1">Manage your ScholarSearch workspace data.</p>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden mb-6">
+        <div class="px-6 py-5 border-b border-gray-100 bg-gray-50/50 flex items-center gap-3">
+            <div class="w-8 h-8 bg-brand-100 text-brand-600 rounded-lg flex items-center justify-center">
+                <i class="fa-solid fa-download"></i>
+            </div>
+            <h3 class="font-semibold text-gray-900">Data Exports</h3>
+        </div>
+        <div class="p-6">
+            <p class="text-sm text-gray-500 mb-6">Export your complete search history and generated answers as a structured text report.</p>
+            <a href="/api/download/history" class="inline-flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-brand-600 transition shadow-sm">
+                <i class="fa-solid fa-file-export"></i> Download History Report
+            </a>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-red-100 shadow-sm overflow-hidden">
+        <div class="px-6 py-5 border-b border-red-100 bg-red-50/50 flex items-center gap-3">
+            <div class="w-8 h-8 bg-red-100 text-red-600 rounded-lg flex items-center justify-center">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="font-semibold text-red-900">Danger Zone</h3>
+        </div>
+        <div class="p-6">
+            <p class="text-sm text-gray-500 mb-6">Clearing the database will permanently delete all indexed chunks and uploaded PDF files. This cannot be undone.</p>
+            <button onclick="clearData()" class="inline-flex items-center gap-2 px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium transition shadow-sm">
+                <i class="fa-solid fa-trash-can"></i> Clear Database
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function clearData() {
+        if(confirm("Are you absolutely sure you want to clear all indexed documents?")) {
+            try {
+                const res = await fetch('/api/clear', { method: 'POST' });
+                if(res.ok) {
+                    showToast('Database cleared successfully', 'success');
+                } else {
+                    showToast('Error clearing database', 'error');
+                }
+            } catch (err) {
+                showToast('Network error', 'error');
+            }
+        }
+    }
+</script>
+{% endblock %}

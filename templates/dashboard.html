@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900">Dashboard</h1>
+    <p class="text-gray-500 mt-1">Overview of your academic workspace.</p>
+</div>
+
+<!-- Stats Row -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
+        <p class="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Indexed Files</p>
+        <p class="text-3xl font-bold text-gray-900">{{ stats.files }}</p>
+    </div>
+    <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
+        <p class="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Data Chunks</p>
+        <p class="text-3xl font-bold text-gray-900">{{ stats.chunks }}</p>
+    </div>
+    <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
+        <p class="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Total Queries</p>
+        <p class="text-3xl font-bold text-gray-900">{{ analytics.questions_asked }}</p>
+    </div>
+    <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
+        <p class="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Avg Search Time</p>
+        <p class="text-3xl font-bold text-gray-900">
+            {% if analytics.questions_asked > 0 %}
+                {{ (analytics.total_time / analytics.questions_asked) | round(3) }}s
+            {% else %}
+                0.0s
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Active Files -->
+    <div class="lg:col-span-2 bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+        <div class="px-6 py-5 border-b border-gray-100 bg-gray-50/50">
+            <h3 class="font-semibold text-gray-900">Indexed Documents</h3>
+        </div>
+        <div class="p-6">
+            {% if stats.file_list %}
+                <ul class="space-y-3">
+                    {% for file in stats.file_list %}
+                    <li class="flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg border border-transparent hover:border-gray-100 transition">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-regular fa-file-pdf text-red-500 text-xl"></i>
+                            <span class="font-medium text-gray-700">{{ file.name }}</span>
+                        </div>
+                        <span class="text-sm text-gray-500 bg-gray-100 px-2 py-1 rounded">{{ file.pages }} pages</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="text-center py-8 text-gray-500">
+                    <i class="fa-solid fa-folder-open text-4xl mb-3 text-gray-300"></i>
+                    <p>No documents indexed yet.</p>
+                    <a href="/knowledge" class="text-brand-600 font-medium hover:underline mt-2 inline-block">Upload now</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Activity Log -->
+    <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+        <div class="px-6 py-5 border-b border-gray-100 bg-gray-50/50">
+            <h3 class="font-semibold text-gray-900">Recent Activity</h3>
+        </div>
+        <div class="p-6">
+            {% if analytics.recent_activity %}
+                <div class="space-y-4">
+                    {% for act in analytics.recent_activity %}
+                    <div class="flex gap-3 text-sm">
+                        <span class="text-gray-400 whitespace-nowrap">{{ act.time }}</span>
+                        <span class="text-gray-700">{{ act.action }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-gray-500 text-sm text-center py-4">No activity yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

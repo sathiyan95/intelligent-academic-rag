@@ -1,0 +1,11 @@
+ScholarSearch Search History
+==========================
+
+Q: What dataset was used?
+A: Lab 2: Mini RAG "Document Auditor" Topic: Context Verification and Policy Auditing 1. Objective To implement a RAG pipeline that detects whether a specific company policy contains the answer to an employee's query, rather than just generating a general response. 2. HR Policy Dataset WFH: 2 days per week. Travel: Taxi claims reimbursed with receipts. Security: ID badges and 90-day password changes. Cybersecurity: Antivirus and phishing reports. 3. Audit Results Question: How many work-from-home days are allowed? Retrieved: [wfh_guidelines] Result: ANSWERED - Employees are allowed up to 2 days of remote work per week. Question: Does the company provide free
+Score: 8.8%
+
+Q: What are the key findings?
+A: Question: How many work-from-home days are allowed? Retrieved: [wfh_guidelines] Result: ANSWERED - Employees are allowed up to 2 days of remote work per week. Question: Does the company provide free lunch? Retrieved: [] Result: NOT ANSWERED - None of the provided HR policy documents contain information regarding food or lunch benefits. 4. Key Understandings RAG as a Validator: In real-world compliance, the goal is often to prove that a document actually contains a rule before citing it. Precision vs. Recall: A strict auditor prevents "soft hallucinations" where the AI might guess a policy based on general knowledge. Submission for Agentic
+Score: 9.9%
+

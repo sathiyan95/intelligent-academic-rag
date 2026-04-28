@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900">Knowledge Base</h1>
+    <p class="text-gray-500 mt-1">Upload and manage your academic PDFs.</p>
+</div>
+
+<div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden mb-8">
+    <div class="p-8">
+        <form id="uploadForm" class="flex flex-col items-center justify-center w-full">
+            <label for="dropzone-file" class="flex flex-col items-center justify-center w-full h-64 border-2 border-dashed border-gray-300 rounded-xl cursor-pointer bg-gray-50 hover:bg-gray-100 transition">
+                <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                    <i class="fa-solid fa-cloud-arrow-up text-4xl text-gray-400 mb-4"></i>
+                    <p class="mb-2 text-sm text-gray-500"><span class="font-semibold text-brand-600">Click to upload</span> or drag and drop</p>
+                    <p class="text-xs text-gray-500">PDF documents only</p>
+                </div>
+                <input id="dropzone-file" type="file" class="hidden" multiple accept="application/pdf" onchange="handleFileSelect(event)" />
+            </label>
+            
+            <div id="file-list" class="w-full mt-6 hidden">
+                <h4 class="font-semibold text-gray-700 mb-3 text-sm uppercase">Selected Files:</h4>
+                <ul id="file-names" class="space-y-2 mb-6"></ul>
+                <button type="button" onclick="uploadFiles()" id="uploadBtn" class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-lg transition shadow-sm flex justify-center items-center gap-2">
+                    <i class="fa-solid fa-bolt"></i> Process & Index
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let selectedFiles = [];
+
+    function handleFileSelect(event) {
+        selectedFiles = Array.from(event.target.files);
+        const fileList = document.getElementById('file-list');
+        const fileNames = document.getElementById('file-names');
+        
+        fileNames.innerHTML = '';
+        if (selectedFiles.length > 0) {
+            fileList.classList.remove('hidden');
+            selectedFiles.forEach(file => {
+                const li = document.createElement('li');
+                li.className = 'flex items-center gap-2 text-sm text-gray-600 bg-gray-50 p-3 rounded-lg border border-gray-100 shadow-sm';
+                li.innerHTML = `<i class="fa-regular fa-file-pdf text-red-500 text-lg"></i> <span class="font-medium">${file.name}</span> <span class="text-xs text-gray-400 ml-auto bg-white px-2 py-1 rounded border border-gray-200">${(file.size/1024/1024).toFixed(2)} MB</span>`;
+                fileNames.appendChild(li);
+            });
+        } else {
+            fileList.classList.add('hidden');
+        }
+    }
+
+    async function uploadFiles() {
+        const btn = document.getElementById('uploadBtn');
+        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Processing and Chunking Data...';
+        btn.disabled = true;
+
+        const formData = new FormData();
+        selectedFiles.forEach(file => formData.append("files", file));
+
+        try {
+            const res = await fetch('/api/upload', { method: 'POST', body: formData });
+            const data = await res.json();
+            if (data.success) {
+                showToast(data.message, 'success');
+                setTimeout(() => window.location.href = '/dashboard', 1500);
+            } else {
+                showToast(data.message, 'error');
+                btn.innerHTML = '<i class="fa-solid fa-bolt"></i> Process & Index';
+                btn.disabled = false;
+            }
+        } catch (err) {
+            showToast('Error uploading files', 'error');
+            btn.innerHTML = '<i class="fa-solid fa-bolt"></i> Process & Index';
+            btn.disabled = false;
+        }
+    }
+</script>
+{% endblock %}
